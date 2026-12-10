@@ -1,0 +1,1626 @@
+<!DOCTYPE html>
+<html lang="ka" class="dark"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6ImU1MzJlZTE3NDhmMzVlYzA5NDhjNzI4ODgzMWYwYjZmZTU3OThhZWIiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIxMjY0OTkwNDMwMzg4ODE4MDU5NCIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzhhMWEyZTQ4MjMzZmZiNGZfaW5kZXguaHRtbC0xNjkifSwiZXhwIjoxNzk2OTM4NDY3LCJpYXQiOjE3OTY5MzQ4NjcsImFsZyI6IlJTMjU2In0.RF4gyOfyiDBNGHCzRjivL7WK0Em66et52SMysY0DRTbXtubaHuhsZUIretepFBybNJWxhT3nS_Ud0mQkyoUBXs7CfPRJG0uXL1Lk7jtAZQsQOe2WUDvWZqnrrPK0E18F1hY1pUuWyJE4KXLctzYeHDFhSqbbQQtHtMbVZzTN1dPcDnE7t9wFbEGdwYwZCum_BKB-kZv7AFWmlQll6m1C6Yf9Zx1L42DNryZQzasKkMUEJVJMiONa1KOJU1m-juSOedMNmzS9MDF-UW-yzVypB9EYndf3b5RfpBjGbtxS8B1f0f0oasRsnuviByhZ7hJvOXOHH_rt1r2rj1Vb9og6wA","c_8a1a2e48233ffb4f_index.html-169")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solana Pro Sniper Bot</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.fixed{position:fixed}.inset-0{inset:0px}.right-4{right:1rem}.top-4{top:1rem}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.block{display:block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-9{height:2.25rem}.max-h-\[300px\]{max-height:300px}.min-h-\[260px\]{min-height:260px}.min-h-screen{min-height:100vh}.w-9{width:2.25rem}.w-full{width:100%}.max-w-6xl{max-width:72rem}.max-w-md{max-width:28rem}.flex-1{flex:1 1 0%}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-5{gap:1.25rem}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.overflow-y-auto{overflow-y:auto}.break-all{word-break:break-all}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-dashed{border-style:dashed}.border-amber-500\/40{border-color:rgb(245 158 11 / 0.4)}.border-rose-500\/40{border-color:rgb(244 63 94 / 0.4)}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.border-slate-800\/80{border-color:rgb(30 41 59 / 0.8)}.bg-\[\#0B0E14\]{--tw-bg-opacity:1;background-color:rgb(11 14 20 / var(--tw-bg-opacity, 1))}.bg-\[\#121722\]{--tw-bg-opacity:1;background-color:rgb(18 23 34 / var(--tw-bg-opacity, 1))}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11 / var(--tw-bg-opacity, 1))}.bg-amber-500\/10{background-color:rgb(245 158 11 / 0.1)}.bg-black\/80{background-color:rgb(0 0 0 / 0.8)}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.bg-purple-600{--tw-bg-opacity:1;background-color:rgb(147 51 234 / var(--tw-bg-opacity, 1))}.bg-rose-500\/20{background-color:rgb(244 63 94 / 0.2)}.bg-rose-600{--tw-bg-opacity:1;background-color:rgb(225 29 72 / var(--tw-bg-opacity, 1))}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-950{--tw-bg-opacity:1;background-color:rgb(2 6 23 / var(--tw-bg-opacity, 1))}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.from-purple-600{--tw-gradient-from:#9333ea var(--tw-gradient-from-position);--tw-gradient-to:rgb(147 51 234 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.to-emerald-400{--tw-gradient-to:#34d399 var(--tw-gradient-to-position)}.p-1{padding:0.25rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-6{padding:1.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-5{padding-top:1.25rem;padding-bottom:1.25rem}.pt-2{padding-top:0.5rem}.text-center{text-align:center}.text-right{text-align:right}.font-\[\'Inter\'\]{font-family:'Inter'}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-purple-400{--tw-text-opacity:1;color:rgb(192 132 252 / var(--tw-text-opacity, 1))}.text-rose-400{--tw-text-opacity:1;color:rgb(251 113 133 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-950{--tw-text-opacity:1;color:rgb(2 6 23 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.hover\:bg-amber-400:hover{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-400:hover{--tw-bg-opacity:1;background-color:rgb(52 211 153 / var(--tw-bg-opacity, 1))}.hover\:bg-purple-500:hover{--tw-bg-opacity:1;background-color:rgb(168 85 247 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-500:hover{--tw-bg-opacity:1;background-color:rgb(244 63 94 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.hover\:text-purple-300:hover{--tw-text-opacity:1;color:rgb(216 180 254 / var(--tw-text-opacity, 1))}.hover\:text-slate-300:hover{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.focus\:border-purple-500:focus{--tw-border-opacity:1;border-color:rgb(168 85 247 / var(--tw-border-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}@media (min-width: 1024px){.lg\:col-span-5{grid-column:span 5 / span 5}.lg\:col-span-7{grid-column:span 7 / span 7}.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}}</style><style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.fixed{position:fixed}.inset-0{inset:0px}.right-4{right:1rem}.top-4{top:1rem}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.block{display:block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-9{height:2.25rem}.max-h-\[300px\]{max-height:300px}.min-h-\[260px\]{min-height:260px}.min-h-screen{min-height:100vh}.w-9{width:2.25rem}.w-full{width:100%}.max-w-6xl{max-width:72rem}.max-w-md{max-width:28rem}.flex-1{flex:1 1 0%}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-5{gap:1.25rem}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.overflow-y-auto{overflow-y:auto}.break-all{word-break:break-all}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-dashed{border-style:dashed}.border-amber-500\/40{border-color:rgb(245 158 11 / 0.4)}.border-rose-500\/40{border-color:rgb(244 63 94 / 0.4)}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.border-slate-800\/80{border-color:rgb(30 41 59 / 0.8)}.bg-\[\#0B0E14\]{--tw-bg-opacity:1;background-color:rgb(11 14 20 / var(--tw-bg-opacity, 1))}.bg-\[\#121722\]{--tw-bg-opacity:1;background-color:rgb(18 23 34 / var(--tw-bg-opacity, 1))}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11 / var(--tw-bg-opacity, 1))}.bg-amber-500\/10{background-color:rgb(245 158 11 / 0.1)}.bg-black\/80{background-color:rgb(0 0 0 / 0.8)}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.bg-purple-600{--tw-bg-opacity:1;background-color:rgb(147 51 234 / var(--tw-bg-opacity, 1))}.bg-rose-500\/20{background-color:rgb(244 63 94 / 0.2)}.bg-rose-600{--tw-bg-opacity:1;background-color:rgb(225 29 72 / var(--tw-bg-opacity, 1))}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-950{--tw-bg-opacity:1;background-color:rgb(2 6 23 / var(--tw-bg-opacity, 1))}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.from-purple-600{--tw-gradient-from:#9333ea var(--tw-gradient-from-position);--tw-gradient-to:rgb(147 51 234 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.to-emerald-400{--tw-gradient-to:#34d399 var(--tw-gradient-to-position)}.p-1{padding:0.25rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-6{padding:1.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-5{padding-top:1.25rem;padding-bottom:1.25rem}.pt-2{padding-top:0.5rem}.text-center{text-align:center}.text-right{text-align:right}.font-\[\'Inter\'\]{font-family:'Inter'}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-purple-400{--tw-text-opacity:1;color:rgb(192 132 252 / var(--tw-text-opacity, 1))}.text-rose-400{--tw-text-opacity:1;color:rgb(251 113 133 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-950{--tw-text-opacity:1;color:rgb(2 6 23 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.hover\:bg-amber-400:hover{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-400:hover{--tw-bg-opacity:1;background-color:rgb(52 211 153 / var(--tw-bg-opacity, 1))}.hover\:bg-purple-500:hover{--tw-bg-opacity:1;background-color:rgb(168 85 247 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-500:hover{--tw-bg-opacity:1;background-color:rgb(244 63 94 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.hover\:text-purple-300:hover{--tw-text-opacity:1;color:rgb(216 180 254 / var(--tw-text-opacity, 1))}.hover\:text-slate-300:hover{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.focus\:border-purple-500:focus{--tw-border-opacity:1;border-color:rgb(168 85 247 / var(--tw-border-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}@media (min-width: 1024px){.lg\:col-span-5{grid-column:span 5 / span 5}.lg\:col-span-7{grid-column:span 7 / span 7}.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}}</style></head>
+<body class="bg-[#0B0E14] text-slate-200 font-['Inter'] min-h-screen flex flex-col">
+
+    <!-- შეტყობინების ბანერი -->
+    <div id="toast-box" class="fixed top-4 right-4 z-50 hidden px-4 py-3 rounded-xl shadow-lg border text-sm font-medium bg-slate-900 border-slate-700 text-white"></div>
+
+    <!-- ახალი საფულის მოდალი -->
+    <div id="wallet-modal" class="fixed inset-0 bg-black/80 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-[#121722] border border-slate-700 rounded-2xl max-w-md w-full p-6 space-y-4">
+            <h3 class="text-lg font-bold text-white">ახალი საფულე შეიქმნა</h3>
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label class="text-slate-400 block mb-1">საფულის მისამართი (Public Key):</label>
+                    <div id="modal-pub" class="bg-slate-950 p-2.5 rounded-lg font-mono text-emerald-400 break-all border border-slate-800"></div>
+                </div>
+                <div>
+                    <label class="text-slate-400 block mb-1">Private Key (Base58):</label>
+                    <div id="modal-priv" class="bg-slate-950 p-2.5 rounded-lg font-mono text-rose-400 break-all border border-slate-800"></div>
+                </div>
+            </div>
+            <button id="btn-close-modal" class="w-full py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-semibold text-sm">
+                გასაგებია
+            </button>
+        </div>
+    </div>
+
+    <!-- ზედა პანელი -->
+    <header class="border-b border-slate-800 bg-[#121722] px-4 py-3.5">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-600 to-emerald-400 flex items-center justify-center font-bold text-slate-950">⚡</div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-bold text-base text-white">SOLANA PRO SNIPER</h1>
+                        <span id="status-badge" class="text-xs px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">გათიშულია</span>
+                    </div>
+                    <p class="text-xs text-slate-400">Pump.fun &amp; Raydium • მყისიერი სნაიპერი</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 bg-slate-950 p-1 rounded-xl border border-slate-800">
+                <button id="btn-mode-sim" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-purple-600 text-white">
+                    🧪 სატესტო რეჟიმი
+                </button>
+                <button id="btn-mode-live" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400">
+                    💸 რეალური ვაჭრობა
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- მთავარი კონტენტი -->
+    <main class="max-w-6xl w-full mx-auto p-4 grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1">
+
+        <!-- მარცხენა სვეტი -->
+        <div class="lg:col-span-5 space-y-4">
+            <!-- საფულის ბარათი -->
+            <div class="bg-[#121722] border border-slate-800 rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase text-slate-400">საფულე</span>
+                    <button id="btn-gen-wallet" class="text-xs text-purple-400 hover:text-purple-300 font-medium">
+                        + ახალი საფულის შექმნა
+                    </button>
+                </div>
+
+                <!-- გაფრთხილება Preview გარემოს შესახებ -->
+                <div id="sandbox-banner" class="bg-amber-500/10 border border-amber-500/40 rounded-xl p-3 text-xs text-amber-300 space-y-2">
+                    <div>⚠️ <strong>Gemini Preview ფანჯარა ბლოკავს გარე ქსელს (Helius / Jupiter).</strong> რეალური ვაჭრობისთვის ჩამოტვირთე ფაილი და გახსენი Chrome-ში:</div>
+                    <button id="btn-download-html" class="w-full py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs">
+                        💾 ჩამოტვირთე solana-sniper.html (Chrome-ში გასახსნელად)
+                    </button>
+                </div>
+
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center justify-between">
+                    <div>
+                        <div class="text-[11px] text-slate-500">მისამართი</div>
+                        <div id="wallet-addr" class="font-mono text-xs text-slate-300 mt-0.5">არ არის დაკავშირებული</div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-[11px] text-slate-500">ბალანსი</div>
+                        <div id="wallet-bal" class="font-mono text-sm font-bold text-emerald-400 mt-0.5">0.0000 SOL</div>
+                    </div>
+                </div>
+
+                <div class="space-y-2.5 text-xs">
+                    <div>
+                        <label class="text-slate-400 block mb-1">Helius RPC URL (HTTPS)</label>
+                        <input id="input-rpc" type="text" placeholder="https://mainnet.helius-rpc.com/?api-key=..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 font-mono text-slate-200 focus:outline-none focus:border-purple-500">
+                    </div>
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <label class="text-slate-400">Private Key (Base58)</label>
+                            <button id="btn-toggle-key" class="text-purple-400">ჩვენება</button>
+                        </div>
+                        <input id="input-priv" type="password" placeholder="ჩასვით Private Key..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 font-mono text-slate-200 focus:outline-none focus:border-purple-500">
+                    </div>
+                </div>
+            </div>
+
+            <!-- პარამეტრები -->
+            <div class="bg-[#121722] border border-slate-800 rounded-2xl p-4 space-y-3">
+                <span class="text-xs font-semibold uppercase text-slate-400 block">Moonbag პარამეტრები</span>
+                <div class="grid grid-cols-2 gap-2.5 text-xs">
+                    <div>
+                        <label class="text-slate-400 block mb-1">შესვლა (SOL)</label>
+                        <input id="cfg-buy" type="number" step="0.01" value="0.05" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 font-mono text-white">
+                    </div>
+                    <div>
+                        <label class="text-slate-400 block mb-1">TP1 მოგება (%)</label>
+                        <input id="cfg-tp1" type="number" value="80" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 font-mono text-emerald-400">
+                    </div>
+                    <div>
+                        <label class="text-slate-400 block mb-1">TP1 გაყიდვა (%)</label>
+                        <input id="cfg-sell-tp1" type="number" value="60" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 font-mono text-white">
+                    </div>
+                    <div>
+                        <label class="text-slate-400 block mb-1">Trailing Stop (%)</label>
+                        <input id="cfg-trailing" type="number" value="15" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 font-mono text-white">
+                    </div>
+                    <div>
+                        <label class="text-slate-400 block mb-1">Stop-Loss (%)</label>
+                        <input id="cfg-sl" type="number" value="25" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 font-mono text-rose-400">
+                    </div>
+                    <div>
+                        <label class="text-slate-400 block mb-1">მაქს. დრო (წმ)</label>
+                        <input id="cfg-time" type="number" value="45" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 font-mono text-white">
+                    </div>
+                </div>
+            </div>
+
+            <!-- მართვის ღილაკები -->
+            <div class="grid grid-cols-2 gap-3">
+                <button id="btn-start" class="py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm">
+                    ▶ ბოტის ჩართვა
+                </button>
+                <button id="btn-stop" class="hidden py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm">
+                    ⏹ გაჩერება
+                </button>
+                <button id="btn-sim-now" class="py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs border border-slate-700">
+                    🧪 სიმულაცია ახლავე
+                </button>
+            </div>
+        </div>
+
+        <!-- მარჯვენა სვეტი -->
+        <div class="lg:col-span-7 space-y-4 flex flex-col">
+            <!-- სტატისტიკა -->
+            <div class="grid grid-cols-3 gap-3">
+                <div class="bg-[#121722] border border-slate-800 rounded-2xl p-3.5">
+                    <div class="text-xs text-slate-400">აღმოჩენილი პული</div>
+                    <div id="stat-pools" class="text-xl font-bold font-mono text-white mt-1">0</div>
+                </div>
+                <div class="bg-[#121722] border border-slate-800 rounded-2xl p-3.5">
+                    <div class="text-xs text-slate-400">გარიგებები</div>
+                    <div id="stat-trades" class="text-xl font-bold font-mono text-purple-400 mt-1">0</div>
+                </div>
+                <div class="bg-[#121722] border border-slate-800 rounded-2xl p-3.5">
+                    <div class="text-xs text-slate-400">ჯამური PnL</div>
+                    <div id="stat-pnl" class="text-xl font-bold font-mono text-emerald-400 mt-1">+0.0000 SOL</div>
+                </div>
+            </div>
+
+            <!-- აქტიური პოზიცია -->
+            <div class="bg-[#121722] border border-slate-800 rounded-2xl p-4">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-semibold uppercase text-slate-400">აქტიური პოზიცია</span>
+                    <button id="btn-panic" class="hidden text-xs px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-400 border border-rose-500/40 font-semibold">
+                        🚨 სასწრაფო გაყიდვა
+                    </button>
+                </div>
+
+                <div id="pos-empty" class="py-5 text-center text-xs text-slate-500 border border-dashed border-slate-800 rounded-xl">
+                    ამჟამად აქტიური პოზიცია არ არის
+                </div>
+
+                <div id="pos-active" class="hidden bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-2">
+                    <div class="flex justify-between text-xs">
+                        <span class="text-slate-400">ტოკენი: <strong id="pos-mint" class="font-mono text-white"></strong></span>
+                        <span id="pos-stage" class="text-purple-400 font-medium">ეტაპი 1: TP1 მოლოდინში</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800/80">
+                        <div>
+                            <div class="text-[11px] text-slate-500">PnL</div>
+                            <div id="pos-pnl" class="font-mono text-sm font-bold text-emerald-400">+0.00%</div>
+                        </div>
+                        <div>
+                            <div class="text-[11px] text-slate-500">პიკი</div>
+                            <div id="pos-peak" class="font-mono text-sm font-bold text-purple-400">+0.00%</div>
+                        </div>
+                        <div>
+                            <div class="text-[11px] text-slate-500">დრო</div>
+                            <div id="pos-timer" class="font-mono text-sm text-slate-300">0.0 წმ</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ლოგები -->
+            <div class="bg-[#121722] border border-slate-800 rounded-2xl p-4 flex-1 flex flex-col min-h-[260px]">
+                <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-semibold uppercase text-slate-400">ტერმინალის ლოგები</span>
+                        <span id="scan-pulse" class="hidden text-[11px] font-mono text-emerald-400 animate-pulse">● სკანირება...</span>
+                    </div>
+                    <button id="btn-clear-logs" class="text-xs text-slate-500 hover:text-slate-300">გასუფთავება</button>
+                </div>
+                <div id="logs-box" class="bg-slate-950 border border-slate-800 rounded-xl p-3 font-mono text-xs space-y-1.5 overflow-y-auto max-h-[300px] flex-1">
+                    <div class="text-emerald-400">✅ სისტემა მზადაა. აირჩიეთ რეჟიმი და დააჭირეთ „ბოტის ჩართვას“ ან „სიმულაცია ახლავე“-ს.</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tweetnacl/1.0.3/nacl-fast.min.js" crossorigin="anonymous"></script>
+    <script>
+        (function() {
+            const ALPHABET = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+            const PUMPFUN_PROGRAM = '6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P';
+            const SOL_MINT = 'So11111111111111111111111111111111111111112';
+            const USDC_MINT = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
+
+            let isSimMode = true;
+            let isRunning = false;
+            let isTrading = false;
+            let panicSell = false;
+            let walletPub = '';
+            let walletSecret = null;
+
+            let poolsCount = 0;
+            let tradesCount = 0;
+            let totalPnl = 0;
+            let scanCount = 0;
+
+            let loopTimer = null;
+            let tradeTimer = null;
+            let seenSigs = new Set();
+
+            function b58Encode(bytes) {
+                let digits = [0];
+                for (let i = 0; i < bytes.length; i++) {
+                    let carry = bytes[i];
+                    for (let j = 0; j < digits.length; j++) {
+                        carry += digits[j] << 8;
+                        digits[j] = carry % 58;
+                        carry = (carry / 58) | 0;
+                    }
+                    while (carry > 0) {
+                        digits.push(carry % 58);
+                        carry = (carry / 58) | 0;
+                    }
+                }
+                let out = '';
+                for (let i = 0; i < bytes.length && bytes[i] === 0; i++) out += ALPHABET[0];
+                for (let i = digits.length - 1; i >= 0; i--) out += ALPHABET[digits[i]];
+                return out;
+            }
+
+            function b58Decode(str) {
+                let bytes = [0];
+                for (let i = 0; i < str.length; i++) {
+                    const val = ALPHABET.indexOf(str[i]);
+                    if (val < 0) throw new Error('Invalid Base58');
+                    let carry = val;
+                    for (let j = 0; j < bytes.length; j++) {
+                        carry += bytes[j] * 58;
+                        bytes[j] = carry & 0xff;
+                        carry >>= 8;
+                    }
+                    while (carry > 0) {
+                        bytes.push(carry & 0xff);
+                        carry >>= 8;
+                    }
+                }
+                for (let i = 0; i < str.length && str[i] === ALPHABET[0]; i++) bytes.push(0);
+                return new Uint8Array(bytes.reverse());
+            }
+
+            function notify(msg) {
+                const box = document.getElementById('toast-box');
+                box.innerText = msg;
+                box.classList.remove('hidden');
+                setTimeout(() => box.classList.add('hidden'), 3500);
+            }
+
+            function log(msg, color = 'text-slate-300') {
+                const box = document.getElementById('logs-box');
+                const t = new Date().toLocaleTimeString('ka-GE', { hour12: false });
+                const line = document.createElement('div');
+                line.className = color;
+                line.innerText = `[${t}] ${msg}`;
+                box.appendChild(line);
+                if (box.children.length > 100) box.removeChild(box.firstChild);
+                box.scrollTop = box.scrollHeight;
+            }
+
+            function updateStats() {
+                document.getElementById('stat-pools').innerText = poolsCount;
+                document.getElementById('stat-trades').innerText = tradesCount;
+                const pnlEl = document.getElementById('stat-pnl');
+                pnlEl.innerText = `${totalPnl >= 0 ? '+' : ''}${totalPnl.toFixed(4)} SOL`;
+                pnlEl.className = `text-xl font-bold font-mono mt-1 ${totalPnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+            }
+
+            async function checkBalance() {
+                const rpc = document.getElementById('input-rpc').value.trim();
+                const balEl = document.getElementById('wallet-bal');
+                if (!rpc || !walletPub) return;
+                try {
+                    const res = await fetch(rpc, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'getBalance', params: [walletPub] })
+                    });
+                    const data = await res.json();
+                    if (data.result && typeof data.result.value === 'number') {
+                        balEl.innerText = `${(data.result.value / 1e9).toFixed(4)} SOL`;
+                    }
+                } catch (e) {
+                    balEl.innerText = 'RPC შეცდომა';
+                }
+            }
+
+            function readWalletInput() {
+                const raw = document.getElementById('input-priv').value.trim().replace(/['"\s]/g, '');
+                const addrEl = document.getElementById('wallet-addr');
+                if (!raw) {
+                    walletPub = '';
+                    walletSecret = null;
+                    addrEl.innerText = 'არ არის დაკავშირებული';
+                    addrEl.className = 'font-mono text-xs text-slate-300 mt-0.5';
+                    return;
+                }
+                try {
+                    const bytes = b58Decode(raw);
+                    if (bytes.length !== 64) throw new Error('Length');
+                    walletSecret = bytes;
+                    walletPub = b58Encode(bytes.slice(32, 64));
+                    addrEl.innerText = `${walletPub.slice(0, 6)}...${walletPub.slice(-6)}`;
+                    addrEl.className = 'font-mono text-xs font-bold text-white mt-0.5';
+                    checkBalance();
+                } catch (e) {
+                    walletPub = '';
+                    walletSecret = null;
+                    addrEl.innerText = 'არასწორი Private Key';
+                    addrEl.className = 'font-mono text-xs text-rose-400 mt-0.5';
+                }
+            }
+
+            function generateWallet() {
+                let pub, priv;
+                if (window.nacl) {
+                    const kp = window.nacl.sign.keyPair();
+                    pub = b58Encode(kp.publicKey);
+                    priv = b58Encode(kp.secretKey);
+                } else {
+                    const bytes = new Uint8Array(64);
+                    window.crypto.getRandomValues(bytes);
+                    pub = b58Encode(bytes.slice(32, 64));
+                    priv = b58Encode(bytes);
+                }
+                document.getElementById('input-priv').value = priv;
+                readWalletInput();
+                document.getElementById('modal-pub').innerText = pub;
+                document.getElementById('modal-priv').innerText = priv;
+                document.getElementById('wallet-modal').classList.remove('hidden');
+                log(`🔑 შეიქმნა ახალი საფულე: ${pub}`, 'text-purple-400');
+            }
+
+            function setMode(sim) {
+                isSimMode = sim;
+                const bSim = document.getElementById('btn-mode-sim');
+                const bLive = document.getElementById('btn-mode-live');
+                if (sim) {
+                    bSim.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-purple-600 text-white';
+                    bLive.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400';
+                    log('🧪 არჩეულია სატესტო რეჟიმი (ვირტუალური SOL).', 'text-purple-400');
+                } else {
+                    bLive.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 text-slate-950';
+                    bSim.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400';
+                    log('💸 არჩეულია რეალური ვაჭრობის რეჟიმი.', 'text-emerald-400');
+                }
+            }
+
+            // რეალური Jupiter Swap-ის ხელმოწერა და გაგზავნა
+            async function executeRealSwap(rpc, inputMint, outputMint, amountLamports, slippageBps = 1000) {
+                if (!window.nacl || !walletSecret) throw new Error('კრიპტო ბიბლიოთეკა ან საფულე არ არის მზად');
+
+                const quoteUrl = `https://quote-api.jup.ag/v6/quote?inputMint=${inputMint}&outputMint=${outputMint}&amount=${amountLamports}&slippageBps=${slippageBps}`;
+                const quoteRes = await fetch(quoteUrl);
+                const quoteData = await quoteRes.json();
+                if (!quoteData || !quoteData.outAmount) throw new Error('Jupiter Quote ვერ მოიძებნა');
+
+                const swapRes = await fetch('https://quote-api.jup.ag/v6/swap', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        quoteResponse: quoteData,
+                        userPublicKey: walletPub,
+                        wrapAndUnwrapSol: true,
+                        prioritizationFeeLamports: 100000
+                    })
+                });
+                const swapData = await swapRes.json();
+                if (!swapData.swapTransaction) throw new Error('Swap ტრანზაქცია ვერ აეწყო');
+
+                // Base64 -> Uint8Array
+                const binStr = atob(swapData.swapTransaction);
+                const txBytes = new Uint8Array(binStr.length);
+                for (let i = 0; i < binStr.length; i++) txBytes[i] = binStr.charCodeAt(i);
+
+                // Solana VersionedTransaction-ის ხელმოწერა (1 ხელმოწერა = 64 ბაიტი ინდექს 1-დან 65-მდე)
+                const messageBytes = txBytes.slice(65);
+                const signature = window.nacl.sign.detached(messageBytes, walletSecret);
+                txBytes.set(signature, 1);
+
+                // Base64 encode
+                let signedBin = '';
+                for (let i = 0; i < txBytes.length; i++) signedBin += String.fromCharCode(txBytes[i]);
+                const signedBase64 = btoa(signedBin);
+
+                const sendRes = await fetch(rpc, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        jsonrpc: '2.0',
+                        id: 1,
+                        method: 'sendTransaction',
+                        params: [signedBase64, { encoding: 'base64', skipPreflight: true, maxRetries: 2 }]
+                    })
+                });
+                const sendData = await sendRes.json();
+                if (sendData.error) throw new Error(sendData.error.message);
+
+                return { txid: sendData.result, outAmount: parseInt(quoteData.outAmount) };
+            }
+
+            async function executeRealTrade(mintAddress) {
+                if (isTrading) return;
+                isTrading = true;
+                panicSell = false;
+                tradesCount++;
+                updateStats();
+
+                const rpc = document.getElementById('input-rpc').value.trim();
+                const buyAmt = parseFloat(document.getElementById('cfg-buy').value || '0.05');
+                const lamportsIn = Math.floor(buyAmt * 1e9);
+                const tp1 = parseFloat(document.getElementById('cfg-tp1').value || '80');
+                const sellTp1 = parseFloat(document.getElementById('cfg-sell-tp1').value || '60');
+                const trailing = parseFloat(document.getElementById('cfg-trailing').value || '15');
+                const sl = parseFloat(document.getElementById('cfg-sl').value || '25');
+                const maxTime = parseInt(document.getElementById('cfg-time').value || '45');
+
+                document.getElementById('pos-empty').classList.add('hidden');
+                document.getElementById('pos-active').classList.remove('hidden');
+                document.getElementById('btn-panic').classList.remove('hidden');
+                document.getElementById('pos-mint').innerText = `${mintAddress.slice(0, 8)}...${mintAddress.slice(-6)}`;
+                document.getElementById('pos-stage').innerText = 'ეტაპი 1: ყიდვა...';
+
+                try {
+                    log(`💸 [LIVE] ვყიდულობთ ${buyAmt} SOL-ის ტოკენს: ${mintAddress}...`, 'text-emerald-400');
+                    const buy = await executeRealSwap(rpc, SOL_MINT, mintAddress, lamportsIn, 1500);
+                    let remainingTokens = buy.outAmount;
+                    log(`✅ [LIVE] ნაყიდია! TX: https://solscan.io/tx/${buy.txid}`, 'text-emerald-400');
+                    checkBalance();
+
+                    document.getElementById('pos-stage').innerText = 'ეტაპი 1: TP1 მოლოდინში';
+                    let tp1Done = false;
+                    let peak = 0;
+                    const start = Date.now();
+
+                    tradeTimer = setInterval(async () => {
+                        try {
+                            const sec = (Date.now() - start) / 1000;
+                            document.getElementById('pos-timer').innerText = `${sec.toFixed(1)} წმ`;
+
+                            const qRes = await fetch(`https://quote-api.jup.ag/v6/quote?inputMint=${mintAddress}&outputMint=${SOL_MINT}&amount=${remainingTokens}&slippageBps=1000`);
+                            const qData = await qRes.json();
+                            if (!qData || !qData.outAmount) return;
+
+                            const currentSol = parseInt(qData.outAmount);
+                            const baseLamports = tp1Done ? lamportsIn * ((100 - sellTp1) / 100) : lamportsIn;
+                            const pnl = ((currentSol - baseLamports) / baseLamports) * 100;
+                            if (pnl > peak) peak = pnl;
+
+                            const pnlEl = document.getElementById('pos-pnl');
+                            pnlEl.innerText = `${pnl >= 0 ? '+' : ''}${pnl.toFixed(2)}%`;
+                            pnlEl.className = `font-mono text-sm font-bold ${pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+                            document.getElementById('pos-peak').innerText = `+${peak.toFixed(2)}%`;
+
+                            if (panicSell || (!tp1Done && pnl <= -sl) || (!tp1Done && sec >= maxTime)) {
+                                clearInterval(tradeTimer);
+                                log(`🛑 [LIVE] ვყიდით მთელ პოზიციას...`, 'text-amber-400');
+                                const sell = await executeRealSwap(rpc, mintAddress, SOL_MINT, remainingTokens, 2000);
+                                log(`🏁 [LIVE] გაყიდულია! TX: https://solscan.io/tx/${sell.txid}`, 'text-emerald-400');
+                                checkBalance();
+                                finishTrade();
+                                return;
+                            }
+
+                            if (!tp1Done && pnl >= tp1) {
+                                tp1Done = true;
+                                const toSell = Math.floor(remainingTokens * (sellTp1 / 100));
+                                remainingTokens -= toSell;
+                                document.getElementById('pos-stage').innerText = `ეტაპი 2: Moonbag (Trailing -${trailing}%)`;
+                                log(`🎯 [LIVE] TP1 (+${pnl.toFixed(1)}%)! ვყიდით ${sellTp1}%-ს...`, 'text-emerald-400');
+                                const sellPart = await executeRealSwap(rpc, mintAddress, SOL_MINT, toSell, 1500);
+                                log(`💰 [LIVE] ნაწილობრივი მოგება დაფიქსირდა! TX: https://solscan.io/tx/${sellPart.txid}`, 'text-emerald-400');
+                                checkBalance();
+                                return;
+                            }
+
+                            if (tp1Done && (peak - pnl) >= trailing) {
+                                clearInterval(tradeTimer);
+                                log(`📉 [LIVE] Trailing Stop! ვყიდით Moonbag-ს...`, 'text-purple-400');
+                                const sellRem = await executeRealSwap(rpc, mintAddress, SOL_MINT, remainingTokens, 2000);
+                                log(`🏁 [LIVE] Moonbag გაყიდულია! TX: https://solscan.io/tx/${sellRem.txid}`, 'text-emerald-400');
+                                checkBalance();
+                                finishTrade();
+                            }
+                        } catch (e) {}
+                    }, 1200);
+
+                } catch (err) {
+                    log(`❌ [LIVE] შეცდომა: ${err.message}`, 'text-rose-400');
+                    finishTrade();
+                }
+            }
+
+            function runTradeSimulation(mintAddress) {
+                if (isTrading) return;
+                isTrading = true;
+                panicSell = false;
+                tradesCount++;
+                updateStats();
+
+                const buyAmt = parseFloat(document.getElementById('cfg-buy').value || '0.05');
+                const tp1 = parseFloat(document.getElementById('cfg-tp1').value || '80');
+                const sellTp1 = parseFloat(document.getElementById('cfg-sell-tp1').value || '60');
+                const trailing = parseFloat(document.getElementById('cfg-trailing').value || '15');
+                const sl = parseFloat(document.getElementById('cfg-sl').value || '25');
+                const maxTime = parseInt(document.getElementById('cfg-time').value || '45');
+
+                document.getElementById('pos-empty').classList.add('hidden');
+                document.getElementById('pos-active').classList.remove('hidden');
+                document.getElementById('btn-panic').classList.remove('hidden');
+                document.getElementById('pos-mint').innerText = `${mintAddress.slice(0, 8)}...${mintAddress.slice(-6)}`;
+                document.getElementById('pos-stage').innerText = 'ეტაპი 1: TP1 მოლოდინში';
+
+                log(`🚀 [SIM] შესვლა პოზიციაში (${buyAmt} SOL) | ტოკენი: ${mintAddress.slice(0, 10)}...`, 'text-emerald-400');
+
+                let pnl = 0;
+                let peak = 0;
+                let tp1Done = false;
+                let realized = 0;
+                const start = Date.now();
+
+                tradeTimer = setInterval(() => {
+                    const sec = (Date.now() - start) / 1000;
+                    document.getElementById('pos-timer').innerText = `${sec.toFixed(1)} წმ`;
+
+                    pnl += (Math.random() * 26) - 8;
+                    if (pnl > peak) peak = pnl;
+
+                    const pnlEl = document.getElementById('pos-pnl');
+                    pnlEl.innerText = `${pnl >= 0 ? '+' : ''}${pnl.toFixed(2)}%`;
+                    pnlEl.className = `font-mono text-sm font-bold ${pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+                    document.getElementById('pos-peak').innerText = `+${peak.toFixed(2)}%`;
+
+                    if (panicSell) {
+                        clearInterval(tradeTimer);
+                        const net = buyAmt * (pnl / 100);
+                        totalPnl += net;
+                        updateStats();
+                        log(`🚨 სასწრაფო გაყიდვა შესრულდა! PnL: ${net >= 0 ? '+' : ''}${net.toFixed(4)} SOL`, 'text-rose-400');
+                        finishTrade();
+                        return;
+                    }
+
+                    if (!tp1Done && pnl >= tp1) {
+                        tp1Done = true;
+                        realized = (buyAmt * (sellTp1 / 100)) * (1 + pnl / 100);
+                        document.getElementById('pos-stage').innerText = `ეტაპი 2: Moonbag (Trailing -${trailing}%)`;
+                        log(`🎯 TP1 (+${pnl.toFixed(1)}%)! გაიყიდა ${sellTp1}% (${realized.toFixed(4)} SOL). დარჩენილი გადავიდა Moonbag-ზე.`, 'text-emerald-400');
+                        return;
+                    }
+
+                    if (tp1Done && (peak - pnl) >= trailing) {
+                        clearInterval(tradeTimer);
+                        const remOut = (buyAmt * ((100 - sellTp1) / 100)) * (1 + pnl / 100);
+                        const net = (realized + remOut) - buyAmt + 0.002;
+                        totalPnl += net;
+                        updateStats();
+                        log(`🏁 Moonbag გაიყიდა Trailing Stop-ით (+0.002 SOL Rent დაბრუნდა)! მოგება: +${net.toFixed(4)} SOL`, 'text-emerald-400');
+                        finishTrade();
+                        return;
+                    }
+
+                    if ((!tp1Done && pnl <= -sl) || (!tp1Done && sec >= maxTime)) {
+                        clearInterval(tradeTimer);
+                        const net = buyAmt * (pnl / 100) + 0.002;
+                        totalPnl += net;
+                        updateStats();
+                        log(`🛑 პოზიცია დაიხურა (${pnl <= -sl ? 'Stop-Loss' : 'დროის ლიმიტი'}) | PnL: ${net >= 0 ? '+' : ''}${net.toFixed(4)} SOL`, 'text-amber-400');
+                        finishTrade();
+                    }
+                }, 800);
+            }
+
+            function finishTrade() {
+                isTrading = false;
+                document.getElementById('pos-active').classList.add('hidden');
+                document.getElementById('pos-empty').classList.remove('hidden');
+                document.getElementById('btn-panic').classList.add('hidden');
+            }
+
+            function triggerFakePool() {
+                if (isTrading) {
+                    notify('მიმდინარე პოზიცია ჯერ აქტიურია');
+                    return;
+                }
+                let fake = '';
+                for (let i = 0; i < 44; i++) fake += ALPHABET[Math.floor(Math.random() * ALPHABET.length)];
+                poolsCount++;
+                updateStats();
+                runTradeSimulation(fake);
+            }
+
+            async function pollRealRaydium(rpc) {
+                try {
+                    scanCount++;
+                    document.getElementById('scan-pulse').innerText = `● სკანირება #${scanCount}`;
+
+                    // ვამოწმებთ უახლეს Solana ტოკენებს DexScreener API-დან
+                    const dexRes = await fetch('https://api.dexscreener.com/token-profiles/latest/v1');
+                    if (dexRes.ok) {
+                        const profiles = await dexRes.json();
+                        const solTokens = Array.isArray(profiles) 
+                            ? profiles.filter(p => p.chainId === 'solana' && p.tokenAddress) 
+                            : [];
+
+                        if (solTokens.length > 0) {
+                            if (seenSigs.size === 0) {
+                                solTokens.forEach(t => seenSigs.add(t.tokenAddress));
+                                log(`📡 კავშირი დამყარებულია! ველოდებით ახალ დალანჩულ მიმქოინს...`, 'text-slate-400');
+                                return;
+                            }
+
+                            const freshToken = solTokens.find(t => !seenSigs.has(t.tokenAddress));
+                            solTokens.forEach(t => seenSigs.add(t.tokenAddress));
+
+                            if (freshToken && !isTrading) {
+                                poolsCount++;
+                                updateStats();
+                                log(`🔎 ახალი ქოინი აღმოჩენილია! მისამართი: ${freshToken.tokenAddress}`, 'text-purple-400');
+                                if (isSimMode) {
+                                    runTradeSimulation(freshToken.tokenAddress);
+                                } else {
+                                    executeRealTrade(freshToken.tokenAddress);
+                                }
+                                return;
+                            }
+                        }
+                    }
+
+                    // პარალელურად ვამოწმებთ Pump.fun-ის პროგრამას RPC-ით
+                    if (rpc) {
+                        const res = await fetch(rpc, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                jsonrpc: '2.0',
+                                id: 1,
+                                method: 'getSignaturesForAddress',
+                                params: [PUMPFUN_PROGRAM, { limit: 15 }]
+                            })
+                        });
+                        if (res.ok) {
+                            const data = await res.json();
+                            const sigs = data.result || [];
+                            const newOnes = sigs.filter(s => !s.err && !seenSigs.has(s.signature));
+                            sigs.forEach(s => seenSigs.add(s.signature));
+
+                            for (const item of newOnes.slice(0, 3)) {
+                                if (isTrading) break;
+                                const txRes = await fetch(rpc, {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({
+                                        jsonrpc: '2.0',
+                                        id: 1,
+                                        method: 'getTransaction',
+                                        params: [item.signature, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 0 }]
+                                    })
+                                });
+                                const txData = await txRes.json();
+                                const logs = txData?.result?.meta?.logMessages || [];
+                                if (logs.some(l => l.includes('Instruction: Create') || l.includes('InitializeMint'))) {
+                                    const post = txData.result.meta.postTokenBalances || [];
+                                    const tok = post.find(b => b.mint !== SOL_MINT && b.mint !== USDC_MINT);
+                                    if (tok?.mint) {
+                                        poolsCount++;
+                                        updateStats();
+                                        log(`🚀 [Pump.fun] ახალი ქოინი დაილანჩა: ${tok.mint}`, 'text-emerald-400');
+                                        if (isSimMode) {
+                                            runTradeSimulation(tok.mint);
+                                        } else {
+                                            executeRealTrade(tok.mint);
+                                        }
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                } catch (e) {
+                    // თუ Gemini Preview ფანჯარა ბლოკავს გარე ქსელს
+                    document.getElementById('sandbox-banner').classList.remove('hidden');
+                    if (scanCount === 1) {
+                        log(`⚠️ Gemini Preview ბლოკავს გარე ინტერნეტს. ჩამოტვირთეთ ფაილი ზედა ღილაკით და გახსენით Chrome-ში!`, 'text-amber-400');
+                    }
+                    if (isSimMode && !isTrading && scanCount % 3 === 0) {
+                        triggerFakePool();
+                    }
+                }
+            }
+
+            function downloadStandaloneFile() {
+                const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+                const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'solana-sniper.html';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                notify('ფაილი solana-sniper.html ჩამოიტვირთა! გახსენით Chrome-ში.');
+            }
+
+            function startBot() {
+                const rpc = document.getElementById('input-rpc').value.trim();
+                if (!isSimMode && (!rpc || !walletSecret)) {
+                    notify('რეალური ვაჭრობისთვის საჭიროა RPC URL და Private Key!');
+                    return;
+                }
+
+                isRunning = true;
+                scanCount = 0;
+                seenSigs.clear();
+                document.getElementById('btn-start').classList.add('hidden');
+                document.getElementById('btn-stop').classList.remove('hidden');
+                document.getElementById('scan-pulse').classList.remove('hidden');
+                const badge = document.getElementById('status-badge');
+                badge.innerText = 'აქტიურია';
+                badge.className = 'text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40';
+
+                log(`📡 ბოტი ჩაირთო (${isSimMode ? 'სატესტო რეჟიმი რეალურ ქოინებზე' : 'რეალური ვაჭრობა'})!`, 'text-emerald-400');
+                pollRealRaydium(rpc);
+                loopTimer = setInterval(() => {
+                    if (isRunning && !isTrading) pollRealRaydium(rpc);
+                }, 2000);
+            }
+
+            function stopBot() {
+                isRunning = false;
+                if (loopTimer) clearInterval(loopTimer);
+                document.getElementById('btn-start').classList.remove('hidden');
+                document.getElementById('btn-stop').classList.add('hidden');
+                document.getElementById('scan-pulse').classList.add('hidden');
+                const badge = document.getElementById('status-badge');
+                badge.innerText = 'გათიშულია';
+                badge.className = 'text-xs px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700';
+                log('⏹ ბოტი გაჩერდა.', 'text-amber-400');
+            }
+
+            // Event Listeners
+            document.getElementById('btn-gen-wallet').addEventListener('click', generateWallet);
+            document.getElementById('btn-close-modal').addEventListener('click', () => document.getElementById('wallet-modal').classList.add('hidden'));
+            document.getElementById('input-priv').addEventListener('input', readWalletInput);
+            document.getElementById('input-rpc').addEventListener('change', checkBalance);
+            document.getElementById('btn-toggle-key').addEventListener('click', () => {
+                const inp = document.getElementById('input-priv');
+                inp.type = inp.type === 'password' ? 'text' : 'password';
+            });
+            document.getElementById('btn-mode-sim').addEventListener('click', () => setMode(true));
+            document.getElementById('btn-mode-live').addEventListener('click', () => setMode(false));
+            document.getElementById('btn-start').addEventListener('click', startBot);
+            document.getElementById('btn-stop').addEventListener('click', stopBot);
+            document.getElementById('btn-sim-now').addEventListener('click', triggerFakePool);
+            document.getElementById('btn-panic').addEventListener('click', () => { panicSell = true; });
+            document.getElementById('btn-clear-logs').addEventListener('click', () => {
+                document.getElementById('logs-box').innerHTML = '';
+            });
+            document.getElementById('btn-download-html').addEventListener('click', downloadStandaloneFile);
+
+            // გარემოს შემოწმება ჩატვირთვისთანავე
+            if (window.self !== window.top) {
+                document.getElementById('sandbox-banner').classList.remove('hidden');
+            }
+        })();
+    </script>
+
+</body></html>
